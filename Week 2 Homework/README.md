@@ -1,100 +1,65 @@
-# Week 2 Homework · 文献搜集
+# Week 2 · 三源文献搜集
 
-《数据分析与可视化》课程的文献检索实验。用 Codex 开发和测试，使用 Python 命令行检索 arXiv、Google Scholar（SerpApi）和 Web of Science Core Collection（Starter API）。
+从 arXiv、Google Scholar 和 Web of Science 搜集题录，反复调整检索式，再核对入选文献的原文证据。研究主题为「一级市场股权投资政府引导基金」。
 
-[返回课程周次目录](../README.md)
+[返回仓库首页](../README.md)
 
-- [主题综合摘要](docs/literature-synthesis.md)
-- [Week 3 文献输入（JSONL）](docs/selected-papers.jsonl)
+## 实测结果
 
-## 安装与迁移
+| 来源 | 实际查询 | 返回条数 |
+| --- | --- | ---: |
+| Google Scholar | 中文原主题 | 20 |
+| Web of Science | 中文原主题 | 0 |
+| Web of Science | 英文同义词扩展 | 25 |
+| arXiv | 中文原主题 | 0 |
+| arXiv | 用课件示例 `large language model` 做连通性验证 | 5 |
 
-以下命令从 `Week 2 Homework` 目录运行。本机使用 Miniconda 的 `temp`，在 Python 3.10.20 下测试。
+数字是保存下来的首批检索结果。中文原词与英文扩展是不同查询。两源主题检索共保留 **45 条原始题录**，最终将 **4 篇 API 检索结果和 3 篇公开补充文献**纳入综合摘要。
+
+### 成果展示
+
+邱旋和唐为的研究指出，经济政策不确定性上升时，引导基金更倾向于早投、领投，获投企业取得后续市场化跟投的概率上升。Li 和 Ma 则发现，引导基金参股与较低的交易退出成功率相关，同时城市层面呈现正向结果。这两项研究衡量的是不同环节，综合摘要据此分别讨论募资与跟投、企业表现和退出结果。[跟投研究](https://qks.sufe.edu.cn/J/j00001/Article/Html/A0uDNKHJ9h-4qzA-4E7k-ZP94-eIkhbtxwnjof) · [退出研究](https://onlinelibrary.wiley.com/doi/abs/10.1111/acfi.70135)
+
+- [综合摘要和选文依据](docs/literature-synthesis.md) · 核对 7 篇论文、来源链接与筛选过程。
+- [7 篇证据笔记 JSONL](docs/selected-papers.jsonl) · 每行一篇，带文献 ID、原文链接和证据笔记。Week 3 直接读取这份文件。
+- [联调记录](docs/journal.md) · 查看真实 API 查询、中文零命中与 arXiv 正向验证。
+
+## 安装
+
+从仓库根目录进入 Week 2。本项目在 Miniconda `temp`、Python 3.10.20 上实测。
 
 ```bash
+cd "Week 2 Homework"
 conda activate temp
 python -m pip install -r requirements.txt
 ```
 
-从 GitHub 克隆仓库或下载 ZIP 后，先在仓库根目录运行 `cd "Week 2 Homework"`，再运行安装命令。没有 `temp` 的电脑可以用 `conda env create -f environment.yml` 创建。课程环境指引使用 Python 3.13 和项目内的 `.venv`，按课程环境重建可运行：
+没有 `temp` 时可先在本目录运行 `conda env create -f environment.yml`。课程的 Python 3.13 方案也可用 `python3.13 -m venv .venv` 创建环境，激活后安装同一份依赖。
+
+## 运行和评估
+
+**无需 Key 的快速检查**。测试使用模拟响应，随后用公开 arXiv API 实查，核对终端输出和导出文件。
 
 ```bash
-python3.13 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pytest -q
+python search_all.py --query "large language model" --sources arxiv --limit 5
 ```
 
-## Codex 文献检索技能
+本地测试记录为 **25 项通过**。arXiv 运行成功时会在 `outputs/search_<UTC时间>/` 生成 CSV 和 `comparison.json`，其中记录来源状态、返回条数和摘要覆盖。
 
-课程的 Skill Creator 是创建和改进技能的工具。项目的最终技能是仓库根目录下的 [`my-paper-search`](../.agents/skills/my-paper-search/SKILL.md)，由 Codex 在项目内发现。可显式输入 `$my-paper-search` 加上检索要求，也可直接说「帮我用三源查一下这个主题的文献」。
-
-技能复用本目录的脚本。也可从本目录直接运行：
+**复现研究主题**。将 `.env.example` 复制为本地 `.env`，填入 SerpApi 的 `Serp_API_KEY` 和 Clarivate 的 `WOS_API_KEY`。模板已填接口地址。
 
 ```bash
-python search_all.py --query "一级市场股权投资政府引导基金" --sources arxiv,scholar,wos --limit 20
-python my_arxiv_search.py --query "large language model" --max-results 5
+python search_all.py --query "一级市场股权投资政府引导基金" --sources arxiv,scholar,wos --limit 25
+
+python my_wos_search.py --query "一级市场股权投资政府引导基金" \
+  --wos-query 'TS=("government guidance fund*" OR "government guiding fund*" OR "government-guided fund*" OR "venture capital guidance fund*") AND TS=(China OR Chinese)'
 ```
 
-统一入口为每轮建立 `outputs/search_<UTC时间>/`，保留各来源 CSV 与 `comparison.json`。统计区分成功（含零命中）、跳过和失败，已有单源结果文件仍可用于复核。arXiv 公开 API 无需 Key，返回 Atom XML，可提取预印本摘要。用于主题比较时，明确标注英文扩展或字段检索式。[arXiv 官方手册](https://info.arxiv.org/help/api/user-manual.html)
+统一入口为每轮建独立文件夹。单源脚本默认写入 `outputs/my_arxiv.csv`、`outputs/my_scholar.csv` 或 `outputs/my_wos.csv`。CSV 保留 `query`、`source`、`retrieved_at` 和实际发给接口的 `api_query`。缺 Key 的来源标记为 `skipped`，成功但零命中记作 `ok` 和 0 条。真实密钥及原始 API 导出保存在本地。实测参考以顶部的记录和综合摘要为准。[API 配置与作业要求](docs/requirements.md)
 
-## API 配置
+## 实现内容
 
-本地已有 `.env`。从 GitHub 获取项目后，用 `cp -n .env.example .env` 建立配置，再用 `chmod 600 .env` 设置权限。
-
-| 数据源 | 预填的地址 | 填入 `.env` 的字段 |
-| --- | --- | --- |
-| Google Scholar | `https://serpapi.com/search.json` | `Serp_API_KEY` |
-| Web of Science | `https://api.clarivate.com/apis/wos-starter/v1/documents` | `WOS_API_KEY` |
-
-同名系统环境变量优先于 Week 2 目录的 `.env`。两个脚本按自身路径读取配置及写入结果，从其他目录启动时使用脚本绝对路径。缺 Key 时脚本提示并正常退出。真实请求失败时返回非零退出码。上传前查看 `git status --short` 和 `git diff --cached --name-only`，确认提交使用公开模板 `.env.example`。
-
-[SerpApi 文档](https://serpapi.com/google-scholar-api) · [SerpApi Key](https://serpapi.com/manage-api-key) · [Clarivate 开发文档](https://developer.clarivate.com/apis/wos-starter) · [Clarivate OpenAPI](https://developer.clarivate.com/apis/wos-starter/swagger)
-
-## 检索主题
-
-先在两个源使用同一主题，可比较原词覆盖。
-
-```bash
-python my_scholar_search.py --query "一级市场股权投资政府引导基金"
-python my_wos_search.py --query "一级市场股权投资政府引导基金"
-```
-
-补查时，Scholar 可拆为文献常用的中文词组。WoS 可用英文同义词扩大检索，同时保留原始中文主题以便追溯。
-
-```bash
-python my_scholar_search.py --query '"政府引导基金" "创业投资"'
-python my_wos_search.py --query "一级市场股权投资政府引导基金" --wos-query 'TS=("government guidance fund*" OR "government guiding fund*" OR "government-guided fund*" OR "venture capital guidance fund*") AND TS=(China OR Chinese)'
-```
-
-可从财政资金对社会资本的引导、母子基金合作和股权投资退出三个问题入手。下表是公开检索的初始文献。双源实测结果、纳入标准及正式综合摘要见[文献综合](docs/literature-synthesis.md)。
-
-| 起始文献 | 与主题的关系 |
-| --- | --- |
-| 杨佳慧、曾燕、连玉君（2026），《政府引导基金与风险投资机构的合作投资策略》，《管理科学学报》 | 母基金出资、子基金持股和创投机构激励。[期刊原文](https://jmsc.tju.edu.cn/jmscen/article/pdf/20260909) |
-| 陈芸芸（2024），《中国政府引导基金对创投机构引导作用研究》，清华大学硕士论文 | 结合实证和案例讨论创投机构的引导效应。[清华大学论文库](https://newetds.lib.tsinghua.edu.cn/qh/paper/summary?dbCode=ETDQH&sysId=290993) |
-| Wei、Ang、Jia（2023），*The Promise and Pitfalls of Government Guidance Funds in China*，*The China Quarterly* | 政府与民间资本的合作机制、募资目标和实际到位情况。[期刊页面](https://doi.org/10.1017/S0305741023000280) |
-| *Governmental venture capital and investor sentiment: Evidence from Chinese government guidance funds*（2025），*Journal of International Financial Markets, Institutions and Money* | 引导基金投资与 IPO 时的投资者情绪。[期刊页面](https://doi.org/10.1016/j.intfin.2025.102120) |
-| Li、Ma（2026），*VC Exit Wounds, Local Economy Booms: Government-Guided Funds in China*，*Accounting & Finance* | 对照基金退出结果与地区经济效应。2025 年在线首发。[期刊页面](https://doi.org/10.1111/acfi.70135) |
-
-## 参数、结果与限额
-
-- 默认请求一页，可用 `--pages N` 设为 1–10 页，遇末页停止。加 `--from-year` 指定起始年。
-- Scholar 用 `engine=google_scholar`、`q`、`num=20`、`start` 分页，通过 `api_key` 参数认证。输出标题、作者、由出版信息推得的年份、出版信息、链接、可识别的 DOI、被引数及网页片段。额度按 SerpApi 账号计划执行。
-- WoS 使用 `X-ApiKey` 请求头，固定 `db=WOS`、`limit=25` 和 `sortField=RS+D`，通过 `page` 翻页。默认将裸词构造成 `TS=("词")` 子句，用 `AND` 连接。起始年转换为 `PY=起始年份-运行年份`。输出标题、年份、期刊、DOI、作者、记录链接及 WOS 被引数。翻页前等待至少 1.1 秒。Clarivate 免费试用为每秒 1 次、每天 50 次，且不返回被引次数。[官方额度](https://developer.clarivate.com/apis/wos-starter)
-- 默认输出带 BOM 的 UTF-8 CSV，文件为 `outputs/my_scholar.csv` 和 `outputs/my_wos.csv`。加 `--format json` 可输出同名 JSON。成功的同源同格式查询会替换旧文件，比较不同检索式时先留存前一次结果。
-- `query`、`source`、`retrieved_at`、`api_query` 记录原始主题、来源、UTC 时间和实际查询。缺失值在 CSV 留空，在 JSON 为 `null`，真实被引 0 次会保留。Git 忽略导出文件，分享文献时遵守相应来源许可。
-
-401/403 时检查 Key、订阅和访问权限。429 时核对额度与请求间隔。WoS 遇到较短的 `Retry-After` 最多自动重试一次。400 时检查查询的引号和括号。超时或 5xx 时检查网络、VPN、代理和服务状态。
-
-## 项目结构与验证
-
-Week 2 目录包含三个检索脚本、统一入口 `search_all.py`、共享导出模块 `search_io.py`、安装清单、`.env.example` 和 `AGENTS.md`。需求、计划和日志位于 `docs/`，模拟测试位于 `tests/`。从 Week 2 目录运行 `python -m pytest -q`。也可在仓库根目录运行：
-
-```bash
-python "Week 2 Homework/search_all.py" --help
-python "Week 2 Homework/my_scholar_search.py" --help
-python "Week 2 Homework/my_wos_search.py" --help
-python -m pytest "Week 2 Homework" -q
-```
-
-Week 3 可读取 `Week 2 Homework/docs/selected-papers.jsonl`，其中的中文证据笔记带有原文链接。API 导出仍保存在本地 `Week 2 Homework/outputs/`。
+- `search_all.py` 统一调用三个独立客户端，支持选来源、限制条数和传入 WoS 高级检索式。
+- arXiv 解析预印本和摘要。Scholar 通过 SerpApi 获取题录和搜索片段。WoS 提取期刊题录、DOI 和可用的被引信息，翻页前等待至少 1.1 秒。[arXiv API](https://info.arxiv.org/help/api/user-manual.html) · [SerpApi Scholar](https://serpapi.com/google-scholar-api) · [WoS Starter API](https://developer.clarivate.com/apis/wos-starter)
+- 从仓库根目录打开 Codex，可输入 `$my-paper-search` 加上检索要求，调用[文献检索技能](../.agents/skills/my-paper-search/SKILL.md)。
