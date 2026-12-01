@@ -30,9 +30,8 @@ def is_https_endpoint(url):
         return False
 
 
-def write_results(project_dir, stem, records, fields, output_format):
-    output_dir = project_dir / "outputs"
-    output_dir.mkdir(exist_ok=True)
+def write_results(output_dir, stem, records, fields, output_format):
+    output_dir.mkdir(parents=True, exist_ok=True)
     path = output_dir / f"{stem}.{output_format}"
     with TemporaryDirectory(dir=output_dir) as staging_dir:
         pending = Path(staging_dir) / path.name

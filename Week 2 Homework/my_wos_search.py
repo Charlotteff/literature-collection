@@ -166,7 +166,7 @@ def search_documents(api_url, api_key, query, pages):
     return records
 
 
-def main(argv=None):
+def main(argv=None, *, output_dir=None, max_results=None):
     parser = argparse.ArgumentParser(description="检索 Web of Science Core Collection 文献。")
     query_args = parser.add_mutually_exclusive_group(required=True)
     query_args.add_argument("keywords", nargs="?", help="用空格分隔的关键词")
@@ -192,7 +192,7 @@ def main(argv=None):
     try:
         if not is_https_endpoint(api_url):
             raise SearchError("请将 WOS_API_URL 配置为有效的 HTTPS 接口地址。")
-        records = search_documents(api_url, api_key, query, args.pages)
+        records = search_documents(api_url, api_key, query, args.pages)[:max_results]
     except SearchError as error:
         print(f"检索失败：{error}", file=sys.stderr)
         return 1
@@ -206,7 +206,7 @@ def main(argv=None):
 
     records = with_search_metadata(records, args.query or args.keywords, "web_of_science", query)
     try:
-        path = write_results(PROJECT_DIR, "my_wos", records, FIELDS, args.format)
+        path = write_results(output_dir or PROJECT_DIR / "outputs", "my_wos", records, FIELDS, args.format)
     except OSError:
         print("导出失败：无法写入项目的 outputs 目录。", file=sys.stderr)
         return 1

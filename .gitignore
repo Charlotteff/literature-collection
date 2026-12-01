@@ -12,8 +12,8 @@ __pycache__/
 .idea/
 .vscode/
 
-outputs/*
-!outputs/.gitkeep
+**/outputs/*
+!**/outputs/.gitkeep
 
 *.log
 .streamlit/secrets.toml

@@ -11,8 +11,10 @@
 
 ## 整周课程材料
 
-`opencode-search-lab(1).md` 的整周清单还包含 arXiv 微实验、三源实测对比和至少 20 篇去重文献。`skill-lab.md` 涉及后续检索 skill、触发实测及文献初筛。`WoS-api-key.md` 是 API 申请与独立示例教程。本次沿用最初委托的 Google Scholar 和 Web of Science 双源范围。
+`opencode-search-lab(1).md` 的整周清单还包含 arXiv 微实验、三源实测对比和至少 20 篇去重文献。`skill-lab.md` 涉及后续检索 skill、触发实测及文献初筛。`WoS-api-key.md` 是 API 申请与独立示例教程。按用户后续要求，将课程的检索流程封装为 Codex 项目技能，并补齐 arXiv 与三源统一入口。现有主题综合摘要依据此前双源结果和公开补充文献。
 
 ## 验证
 
-基础测试使用模拟响应。README 中的种子文献来自公开期刊和大学论文库。实际账号权限和检索命中在添加真实 Key 后验证。
+基础测试使用模拟响应。README 中的种子文献来自公开期刊和大学论文库。三个检索源均已完成本地真实联调。来自期刊原文的证据见[综合摘要](literature-synthesis.md)，整理后的证据笔记与题录见 [Week 3 输入清单](selected-papers.jsonl)。
+
+课件用 Skill Creator 辅助编写和改进个人检索技能。仓库交付物是 [my-paper-search](../../.agents/skills/my-paper-search/SKILL.md) 及本目录检索脚本，可通过 Codex 直接加载。

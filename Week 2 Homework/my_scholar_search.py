@@ -107,7 +107,7 @@ def search_documents(url, key, query, pages, from_year):
     return records
 
 
-def main(argv=None):
+def main(argv=None, *, output_dir=None, max_results=None):
     parser = argparse.ArgumentParser(description="通过 SerpApi 检索 Google Scholar 文献。")
     parser.add_argument("--query", required=True, help="发送给 Google Scholar 的检索词")
     parser.add_argument("--from-year", type=int, help="文献起始年份（含）")
@@ -132,8 +132,8 @@ def main(argv=None):
         if not is_https_endpoint(url):
             raise SearchError("请将 GOOGLE_SCHOLAR_API_URL 配置为有效的 HTTPS 接口地址。")
         records = search_documents(url, key, query, args.pages, args.from_year)
-        records = with_search_metadata(records, query, "google_scholar", query)
-        path = write_results(PROJECT_DIR, "my_scholar", records, FIELDS, args.format)
+        records = with_search_metadata(records[:max_results], query, "google_scholar", query)
+        path = write_results(output_dir or PROJECT_DIR / "outputs", "my_scholar", records, FIELDS, args.format)
     except SearchError as error:
         print(f"检索失败：{error}", file=sys.stderr)
         return 1
